@@ -18,7 +18,7 @@ REPORT = ROOT / "models" / "promotion_report.json"
 def main() -> bool:
     metrics_path = ROOT / "models" / "metrics.json"
     candidate = json.loads(metrics_path.read_text())
-    mlflow.set_tracking_uri(f"file:{(ROOT / 'mlruns').as_posix()}")
+    mlflow.set_tracking_uri(f"sqlite:///{(ROOT / 'mlflow.db').as_posix()}")
     client = MlflowClient()
 
     try:

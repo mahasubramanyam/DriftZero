@@ -20,3 +20,7 @@ pip-install.log
 uploads/
 .DS_Store
 *.egg-info/
+
+mlflow.db
+mlruns/
+

@@ -1,0 +1,41 @@
+{
+  "drift_detected": true,
+  "psi": {
+    "age": 0.0373,
+    "tenure_months": 2.1147,
+    "monthly_spend": 12.6204,
+    "total_spend": 0.9669,
+    "support_tickets": 12.0862,
+    "num_products": 0.0068,
+    "late_payments": 13.0547,
+    "distance_km": 0.0076,
+    "satisfaction_score": 1.0975,
+    "monthly_income": 0.0105,
+    "family_members": 0.0131
+  },
+  "wasserstein": {
+    "age": 1.8165,
+    "tenure_months": 16.8932,
+    "monthly_spend": 166.0864,
+    "total_spend": 4306.5423,
+    "support_tickets": 8.6188,
+    "num_products": 0.0431,
+    "late_payments": 4.5317,
+    "distance_km": 1.115,
+    "satisfaction_score": 0.9714,
+    "monthly_income": 152.1252,
+    "family_members": 0.0663
+  },
+  "drifted_features": [
+    "late_payments",
+    "monthly_spend",
+    "support_tickets",
+    "tenure_months",
+    "satisfaction_score",
+    "total_spend"
+  ],
+  "max_psi": 13.0547,
+  "n_reference": 8000,
+  "n_current": 602,
+  "threshold": 0.2
+}

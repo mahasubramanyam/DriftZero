@@ -11,7 +11,7 @@ import joblib
 import mlflow
 import mlflow.xgboost
 import pandas as pd
-from sklearn.metrics import f1_score, precision_recall_curve, roc_auc_score
+from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 from xgboost import XGBClassifier
 
@@ -44,12 +44,10 @@ def main(seed: int = 42) -> dict:
     model.fit(X_train, y_train)
     proba = model.predict_proba(X_test)[:, 1]
     pred = (proba >= 0.5).astype(int)
-    prec, rec, _ = precision_recall_curve(y_test, proba)
     metrics = {
         "roc_auc": float(roc_auc_score(y_test, proba)),
         "f1": float(f1_score(y_test, pred)),
-        "precision_at_05": float(prec[0]) if len(prec) else 0.0,
-        "avg_precision_curve_area": float(__import__("numpy").trapz(rec[::-1], prec[::-1])),
+        "average_precision": float(average_precision_score(y_test, proba)),
         "n_train": int(len(X_train)), "n_test": int(len(X_test)),
         "churn_rate": float(y.mean()),
     }
@@ -59,7 +57,7 @@ def main(seed: int = 42) -> dict:
     joblib.dump({"model": model, "feature_cols": feature_cols}, ARTIFACT)
     METRICS_PATH.write_text(json.dumps(metrics, indent=2))
 
-    mlflow.set_tracking_uri(f"file:{(ROOT / 'mlruns').as_posix()}")
+    mlflow.set_tracking_uri(f"sqlite:///{(ROOT / 'mlflow.db').as_posix()}")
     mlflow.set_experiment("driftzero-churn")
     with mlflow.start_run(run_name=f"xgb-seed{seed}"):
         mlflow.log_params(PARAMS)
