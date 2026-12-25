@@ -1,0 +1,43 @@
+name: CT — Self-Healing Retrain
+# Fires on manual dispatch or when drift detection sends repository_dispatch.
+on:
+  workflow_dispatch:
+    inputs:
+      reason: { description: "Why retraining", required: false, default: "manual" }
+  repository_dispatch:
+    types: [drift-detected]
+
+permissions:
+  contents: write
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Ensure dataset
+        run: |
+          if [ ! -f data/raw_churn.csv ]; then python src/generate_data.py; fi
+      - name: Data quality gate
+        run: pytest tests/test_data.py -q
+      - name: Train candidate + log to MLflow
+        run: python src/train.py
+      - name: Promotion gate
+        run: python src/promote.py
+      - name: Commit promoted model + metrics
+        run: |
+          git config user.name "driftzero-bot"
+          git config user.email "bot@driftzero.dev"
+          git add models/ || true
+          git commit -m "chore: promoted retrained model [skip ci]" || echo "no model change"
+          git push || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: driftzero-model
+          path: |
+            models/churn_model.joblib
+            models/metrics.json
+            models/promotion_report.json
